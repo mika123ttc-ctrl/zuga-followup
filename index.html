@@ -189,6 +189,11 @@
   .av.st-TrialBooked{background:var(--amberc);color:var(--on-amber)}
   .av.st-NoResponse{background:var(--high);color:var(--variant)}
   .av.st-Joined{background:var(--mint);color:var(--on-mint)}
+  .av.st-Lapsed{background:var(--terra);color:var(--on-terra)}
+  .memhead{font-family:var(--font-display);font-style:italic;font-size:17px;color:var(--primary-end);margin:2px 0 10px}
+  .pkgtag{display:inline-block;background:var(--mint);color:var(--on-mint);border-radius:999px;
+    padding:3px 10px;font-size:11px;font-weight:600;letter-spacing:.4px;margin-left:6px;vertical-align:middle}
+  .memmeta{font-size:12px;color:var(--variant);margin:-2px 0 8px}
   .av.st-NotInterested{background:var(--high);color:var(--outline)}
   .card .who{min-width:0}
   .card .name{font-weight:600;font-size:16px;letter-spacing:-.1px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -199,6 +204,7 @@
   .pill.TrialBooked{background:var(--amberc);color:var(--on-amber)}
   .pill.NoResponse{background:var(--high);color:var(--variant)}
   .pill.Joined{background:var(--mint);color:var(--on-mint)}
+  .pill.Lapsed{background:var(--terra);color:var(--on-terra)}
   .pill.NotInterested{background:var(--high);color:var(--outline)}
 
   /* tinted due strip */
@@ -275,8 +281,11 @@
   .btn.red{background:linear-gradient(135deg,#cf5a40,#8c2a1c);box-shadow:0 14px 30px -10px rgba(140,42,28,.4),inset 0 0 0 1px rgba(255,255,255,.25)}
   .btn[disabled]{opacity:.6}
   .btnrow{display:flex;gap:10px}.btnrow .btn{flex:1}
-  /* always-visible floating action dock on Add/Edit */
-  .formactions{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom));z-index:15;margin-top:20px;
+  /* Add/Edit: form scrolls in its own region; action dock is a permanent footer below it (never overlaps fields) */
+  section#view-add.on{display:flex;flex-direction:column;height:calc(100vh - 190px);height:calc(100dvh - 190px)}
+  #view-add .pagehead{flex:none}
+  #view-add .addscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
+  .formactions{flex:none;margin-top:12px;
     background:var(--glass-sheet);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
     border:1px solid rgba(255,255,255,.85);border-radius:var(--r-lg);padding:12px;
     box-shadow:0 -10px 30px -14px rgba(41,36,29,.28),0 18px 40px -14px rgba(41,36,29,.3)}
@@ -351,6 +360,7 @@
   .stchip.on.st-TrialBooked{background:var(--amberc);border-color:rgba(141,79,0,.3);color:var(--on-amber)}
   .stchip.on.st-NoResponse{background:var(--high);border-color:var(--outline);color:var(--variant)}
   .stchip.on.st-Joined{background:var(--mint);border-color:rgba(28,122,94,.3);color:var(--on-mint)}
+  .stchip.on.st-Lapsed{background:var(--terra);border-color:rgba(150,72,42,.3);color:var(--on-terra)}
   .stchip.on.st-NotInterested{background:var(--high);border-color:var(--outline);color:var(--outline)}
   #toast-root{position:fixed;left:0;right:0;bottom:104px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none}
   .toast{background:linear-gradient(135deg,#29241D,#3d362b);color:var(--on-primary);border-radius:999px;padding:11px 20px;font-size:13px;max-width:88%;
@@ -480,7 +490,7 @@
           </div>
         </div>
       </div>
-      <div class="panel">
+      <div class="panel addscroll">
         <form id="enquiry-form">
           <label class="f" for="f-name">Student name *</label>
           <input class="in" id="f-name" required placeholder="e.g. Meera Krishnan">
@@ -516,31 +526,57 @@
               <select class="in" id="f-status"></select>
             </div>
           </div>
-          <div class="row2">
-            <div>
-              <label class="f" for="f-date">Follow-up date</label>
-              <input class="in" id="f-date" type="date">
+          <div id="mem-block" style="display:none">
+            <div class="memhead">🎉 Membership</div>
+            <div class="row2">
+              <div>
+                <label class="f" for="f-pkg">Package</label>
+                <select class="in" id="f-pkg"></select>
+              </div>
+              <div id="pkgmonths-wrap" style="display:none">
+                <label class="f" for="f-pkgmonths">Custom months</label>
+                <input class="in" id="f-pkgmonths" type="number" min="1" max="36" value="1">
+              </div>
             </div>
-            <div>
-              <label class="f" for="f-time">Time <small>(your time, IST)</small></label>
-              <input class="in" id="f-time" type="time" value="09:00">
+            <div class="row2">
+              <div>
+                <label class="f" for="f-joined">Join date</label>
+                <input class="in" id="f-joined" type="date">
+              </div>
+              <div>
+                <label class="f" for="f-renewal">Renewal date</label>
+                <input class="in" id="f-renewal" type="date">
+              </div>
             </div>
+            <div class="hint">🔁 Renewal is auto-computed from join date + package. A reminder fires 1 day before.</div>
           </div>
-          <div class="hint">📅 A phone alert (Google Calendar) is set for this moment. Leave the date empty for no reminder.</div>
+          <div id="fu-block">
+            <div class="row2">
+              <div>
+                <label class="f" for="f-date">Follow-up date</label>
+                <input class="in" id="f-date" type="date">
+              </div>
+              <div>
+                <label class="f" for="f-time">Time <small>(your time, IST)</small></label>
+                <input class="in" id="f-time" type="time" value="09:00">
+              </div>
+            </div>
+            <div class="hint">📅 A phone alert (Google Calendar) is set for this moment. Leave the date empty for no reminder.</div>
+          </div>
           <label class="f" for="f-notes">Notes</label>
           <textarea class="in" id="f-notes" placeholder="Any goals, injuries, or preferred class times…"></textarea>
           <div id="history-block" style="display:none">
             <label class="f">History</label>
             <div class="hist" id="history-text"></div>
           </div>
-          <div class="formactions">
-            <button class="btn" type="submit" id="f-save">Save enquiry</button>
-            <div class="btnrow">
-              <button class="btn ghost" type="button" id="f-cancel" style="display:none">Cancel</button>
-              <button class="btn red" type="button" id="f-delete" style="display:none">Delete</button>
-            </div>
-          </div>
         </form>
+      </div>
+      <div class="formactions">
+        <button class="btn" type="submit" form="enquiry-form" id="f-save">Save enquiry</button>
+        <div class="btnrow">
+          <button class="btn ghost" type="button" id="f-cancel" style="display:none">Cancel</button>
+          <button class="btn red" type="button" id="f-delete" style="display:none">Delete</button>
+        </div>
       </div>
     </section>
 
@@ -566,6 +602,12 @@
           <p>Used by the 💬 WhatsApp buttons. <b>{name}</b> and <b>{program}</b> are filled in automatically.</p>
           <textarea class="in" id="set-template" rows="4"></textarea>
           <button class="btn ghost" data-action="save-template" style="margin-top:10px">Save template</button>
+        </div>
+        <div class="setrow">
+          <h4>Renewal WhatsApp template</h4>
+          <p>Used by 💬 WhatsApp on <b>Joined</b> members. <b>{name}</b>, <b>{package}</b> and <b>{renewal}</b> are filled in automatically.</p>
+          <textarea class="in" id="set-renewtemplate" rows="3"></textarea>
+          <button class="btn ghost" data-action="save-renewtemplate" style="margin-top:10px">Save renewal template</button>
         </div>
         <div class="setrow">
           <h4>Default follow-up time</h4>
@@ -617,8 +659,12 @@ var store = {
 var PROGRAMS = ['Group Yoga','Dance Fitness','Personal Training','Hybrid Fitness','Pranayama & Meditation',
                 'Kids Yoga','Senior Yoga','Postpartum Yoga','Yoga for PCOD','Corporate Wellness','Other'];
 var SOURCES  = ['Website form','WhatsApp','Instagram','Facebook','Phone call','Referral','Walk-in / Event','Other'];
-var STATUSES = ['New','Contacted','Trial Booked','No Response','Joined','Not Interested'];
+var STATUSES = ['New','Contacted','Trial Booked','No Response','Joined','Not Interested','Lapsed'];
 var CLOSED   = ['Joined','Not Interested'];
+var PKGS = ['Monthly','Quarterly','Half-Yearly','Annual','Custom'];
+var PKG_MONTHS = { 'Monthly':1, 'Quarterly':3, 'Half-Yearly':6, 'Annual':12 };
+var RENEW_LEAD = 1; // renewal reminder fires this many days before the renewal date
+var DEFAULT_RENEW_TEMPLATE = 'Hi {name}! 🙏 Your {package} membership with Zuga Fitness renews on {renewal}. Would you like to continue? Reply YES and I will share the renewal details. 🧘';
 var TZS = [
   ['', 'Not sure / other'],
   ['Asia/Kolkata', 'IST · India'],
@@ -701,9 +747,33 @@ function waDigits(phone) {
 }
 function waHref(r) {
   var d = waDigits(r.phone); if (!d) return '';
-  var t = (store.get('zfd_template') || DEFAULT_TEMPLATE)
-    .replace(/\{name\}/g, firstName(r.name)).replace(/\{program\}/g, r.program || 'our classes');
+  var t;
+  if (r.status === 'Joined') {
+    t = (store.get('zfd_renew_template') || DEFAULT_RENEW_TEMPLATE)
+      .replace(/\{name\}/g, firstName(r.name))
+      .replace(/\{package\}/g, r.pkg || 'Monthly')
+      .replace(/\{renewal\}/g, r.renewal ? niceDate(r.renewal) : 'soon');
+  } else {
+    t = (store.get('zfd_template') || DEFAULT_TEMPLATE)
+      .replace(/\{name\}/g, firstName(r.name)).replace(/\{program\}/g, r.program || 'our classes');
+  }
   return 'https://wa.me/' + d + '?text=' + encodeURIComponent(t);
+}
+function addMonths(ds, m) {
+  var p = ds.split('-'); var d = new Date(+p[0], +p[1] - 1 + m, +p[2]);
+  return dateStr(d);
+}
+function monthsFor(r) {
+  if (r.pkg === 'Custom') { var m = parseInt(r.pkgMonths, 10); return m > 0 ? m : 1; }
+  return PKG_MONTHS[r.pkg] || 1;
+}
+function renewalInfo(r) {
+  if (!r.renewal) return { cls:'none', txt:'Joined — set a renewal date via Edit', days:null };
+  var d = diffDays(r.renewal, S.today);
+  if (d < 0)  return { cls:'overdue', txt:'Renewal overdue by ' + (-d) + ' day' + (d === -1 ? '' : 's') + ' — was ' + niceDate(r.renewal), days:d };
+  if (d === 0) return { cls:'today', txt:'Renews today · ' + niceDate(r.renewal), days:d };
+  if (d <= RENEW_LEAD) return { cls:'today', txt:'Renews tomorrow · ' + niceDate(r.renewal), days:d };
+  return { cls:'future', txt:'Renews ' + niceDate(r.renewal) + ' (in ' + d + ' days)', days:d };
 }
 function toast(msg, kind) {
   var el = document.createElement('div');
@@ -755,6 +825,7 @@ var Demo = {
         notes:'Referred by Meera. Evenings EST.', history:'[demo] Referral from Meera Iyer.' },
       { name:'Meera Iyer', phone:'+91 99000 11223', email:'meera.i@example.in', program:'Pranayama & Meditation',
         source:'Website form', tz:'Asia/Kolkata', status:'Joined', nextDate:'', nextTime:'09:00',
+        pkg:'Monthly', joined:addDays(t,-29), renewal:addDays(t,1),
         notes:'Joined morning pranayama batch 🎉', history:'[demo] Trial attended.\n[demo] Joined monthly plan.' }
     ];
     var recs = seed.map(function (r, i) {
@@ -775,7 +846,7 @@ var Demo = {
     for (var i = 0; i < recs.length; i++) if (recs[i].id === data.id) idx = i;
     var old = idx >= 0 ? recs[idx] : null;
     var r = {};
-    var keys = ['name','phone','email','program','source','tz','status','nextDate','nextTime','notes'];
+    var keys = ['name','phone','email','program','source','tz','status','nextDate','nextTime','notes','pkg','pkgMonths','joined','renewal'];
     keys.forEach(function (k) { r[k] = data[k] !== undefined ? String(data[k]).trim() : (old ? old[k] : ''); });
     r.id = old ? old.id : 'demo' + Date.now();
     r.created = old ? old.created : new Date().toLocaleString();
@@ -785,6 +856,11 @@ var Demo = {
     if (!r.status) r.status = 'New';
     if (!r.nextTime) r.nextTime = '09:00';
     if (CLOSED.indexOf(r.status) !== -1) r.nextDate = '';
+    if (r.status === 'Joined') {
+      if (!r.joined) r.joined = dateStr(new Date());
+      if (!r.pkg) r.pkg = 'Monthly';
+      if (!r.renewal) r.renewal = addMonths(r.joined, monthsFor(r));
+    }
     if (isLog) {
       var bits = [];
       if (data.note) bits.push(data.note);
@@ -802,6 +878,24 @@ var Demo = {
     var recs = this.load().filter(function (r) { return r.id !== id; });
     this.save(recs);
     return Promise.resolve({});
+  },
+  renew: function (id) {
+    var recs = this.load();
+    for (var i = 0; i < recs.length; i++) {
+      if (recs[i].id !== id) continue;
+      var r = recs[i];
+      var t = dateStr(new Date());
+      var base = (r.renewal && r.renewal >= t) ? r.renewal : t;
+      r.renewal = addMonths(base, monthsFor(r));
+      r.status = 'Joined';
+      if (!r.joined) r.joined = t;
+      var line = '[' + new Date().toLocaleString() + '] renewed → ' + r.renewal + ' (' + (r.pkg || 'Monthly') + ')';
+      r.history = r.history ? r.history + '\n' + line : line;
+      r.updated = new Date().toLocaleString();
+      this.save(recs);
+      return Promise.resolve({ record: r });
+    }
+    return Promise.resolve({});
   }
 };
 
@@ -809,6 +903,7 @@ var Store = {
   list:   function ()     { return S.mode === 'demo' ? Demo.list()          : apiCall('list'); },
   save:   function (data) { return S.mode === 'demo' ? Demo.upsert(data)    : apiCall('save', data); },
   log:    function (data) { return S.mode === 'demo' ? Demo.upsert(data, 1) : apiCall('log', data); },
+  renew:  function (id)   { return S.mode === 'demo' ? Demo.renew(id)       : apiCall('renew', { id: id }); },
   remove: function (id)   { return S.mode === 'demo' ? Demo.remove(id)      : apiCall('remove', { id: id }); }
 };
 
@@ -881,7 +976,8 @@ function dueInfo(r) {
 }
 
 function cardHtml(r, i) {
-  var di = dueInfo(r);
+  var isMem = r.status === 'Joined';
+  var di = isMem ? renewalInfo(r) : dueInfo(r);
   var tt = theirTime(r.tz);
   var pillCls = r.status.replace(/\s/g, '');
   var wa = waHref(r);
@@ -894,6 +990,8 @@ function cardHtml(r, i) {
     '<span class="who"><span class="name">' + esc(r.name) + '</span>' +
     '<span class="meta">' + esc(r.program || 'General') + ' • ' + esc(r.source || '—') + '</span></span></span>' +
     '<span class="pill ' + pillCls + '">' + esc(r.status) + '</span></div>' +
+    (isMem ? '<div class="memmeta">🎉 Joined ' + esc(niceDate(r.joined) || '—') +
+      '<span class="pkgtag">' + esc(r.pkg || 'Monthly') + '</span></div>' : '') +
     '<div class="duebox ' + di.cls + '"><span class="due-left">' + dot +
     '<span class="due ' + di.cls + '">' + esc(di.txt) + '</span></span>' + right + '</div>' +
     (r.notes ? '<p class="notesline">📝 ' + esc(r.notes) + '</p>' : '') +
@@ -902,7 +1000,12 @@ function cardHtml(r, i) {
   if (r.phone) h += '<a class="chipbtn" href="tel:' + esc(r.phone.replace(/[^\d+]/g, '')) + '">📞 Call</a>';
   if (r.email) h += '<a class="chipbtn" href="mailto:' + esc(r.email) + '">✉️ Email</a>';
   h += '</div><div class="cardfoot">';
-  if (isActive(r)) h += '<button class="chipbtn primary" data-action="log" data-id="' + esc(r.id) + '">Log follow-up</button>';
+  if (isMem) {
+    h += '<button class="chipbtn primary" data-action="renew" data-id="' + esc(r.id) + '">🔁 Renew</button>';
+    if (di.cls === 'overdue') h += '<button class="chipbtn" data-action="lapse" data-id="' + esc(r.id) + '">Mark lapsed</button>';
+  } else if (isActive(r)) {
+    h += '<button class="chipbtn primary" data-action="log" data-id="' + esc(r.id) + '">Log follow-up</button>';
+  }
   h += '<button class="chipbtn" data-action="edit" data-id="' + esc(r.id) + '">Edit</button>' +
     '</div></article>';
   return h;
@@ -945,9 +1048,16 @@ function renderHero(over, due) {
 }
 
 function renderAll() {
-  var over = [], due = [], soon = [], active = 0, joined = 0;
+  var over = [], due = [], soon = [], renewOver = [], renewSoon = [], active = 0, joined = 0;
   S.records.forEach(function (r) {
-    if (r.status === 'Joined') joined++;
+    if (r.status === 'Joined') {
+      joined++;
+      if (r.renewal) {
+        var rd = diffDays(r.renewal, S.today);
+        if (rd < 0) renewOver.push(r);
+        else if (rd <= RENEW_LEAD) renewSoon.push(r);
+      }
+    }
     if (!isActive(r)) return;
     active++;
     if (!r.nextDate) return;
@@ -956,6 +1066,7 @@ function renderAll() {
     else if (d === 0) due.push(r);
     else if (d <= 7) soon.push(r);
   });
+  var byRenewal = function (a, b) { return (a.renewal || '9999') < (b.renewal || '9999') ? -1 : 1; };
   setStat('st-over', over.length);
   setStat('st-today', due.length);
   setStat('st-active', active);
@@ -965,8 +1076,10 @@ function renderAll() {
   var h = '';
   if (over.length) h += secHead('red', 'Overdue', over.length + ' awaiting', 'terra') + sortRecs(over).map(cardHtml).join('');
   if (due.length)  h += secHead('amber', 'Due today', due.length + ' scheduled', 'amber') + sortRecs(due).map(cardHtml).join('');
+  if (renewOver.length) h += secHead('red', 'Renewal overdue', renewOver.length + ' to chase', 'terra') + renewOver.slice().sort(byRenewal).map(cardHtml).join('');
+  if (renewSoon.length) h += secHead('emerald', 'Renewing soon', renewSoon.length + ' renewing', 'mint') + renewSoon.slice().sort(byRenewal).map(cardHtml).join('');
   if (soon.length) h += secHead('emerald', 'Coming up · next 7 days', soon.length + ' upcoming', 'mint') + sortRecs(soon).map(cardHtml).join('');
-  if (!over.length && !due.length && S.records.length) {
+  if (!over.length && !due.length && !renewOver.length && !renewSoon.length && S.records.length) {
     h = '<div class="empty"><div class="lotus">' + LOTUS_MINI + '</div><b>All clear 🎉</b>No follow-ups overdue or due today.' +
         (soon.length ? ' Next one: ' + esc(niceDate(sortRecs(soon)[0].nextDate)) + '.' : '') + '</div>' + h;
   }
@@ -1026,11 +1139,26 @@ function resetForm() {
   $('f-tz').value = 'Asia/Kolkata';
   $('f-date').value = addDays(S.today || dateStr(new Date()), 1);
   $('f-time').value = store.get('zfd_deftime') || '09:00';
+  $('f-pkg').value = 'Monthly';
+  $('f-pkgmonths').value = '1';
+  $('f-joined').value = '';
+  $('f-renewal').value = '';
+  memToggle();
   tzHint();
 }
 function tzHint() {
   var tz = $('f-tz').value;
   $('tz-hint').textContent = tz ? 'Their time right now: ' + theirTime(tz) + ' ' + theirIcon(tz) : '';
+}
+function memToggle() {
+  var isMem = $('f-status').value === 'Joined';
+  $('mem-block').style.display = isMem ? 'block' : 'none';
+  $('fu-block').style.display = isMem ? 'none' : 'block';
+  $('pkgmonths-wrap').style.display = (isMem && $('f-pkg').value === 'Custom') ? 'block' : 'none';
+}
+function autoRenewal() {
+  var j = $('f-joined').value;
+  if (j) $('f-renewal').value = addMonths(j, monthsFor({ pkg: $('f-pkg').value, pkgMonths: $('f-pkgmonths').value }));
 }
 function openEdit(id) {
   var r = findRec(id); if (!r) return;
@@ -1047,6 +1175,11 @@ function openEdit(id) {
   $('f-date').value = r.nextDate || '';
   $('f-time').value = r.nextTime || '09:00';
   $('f-notes').value = r.notes || '';
+  $('f-pkg').value = r.pkg || 'Monthly';
+  $('f-pkgmonths').value = r.pkgMonths || '1';
+  $('f-joined').value = r.joined || '';
+  $('f-renewal').value = r.renewal || '';
+  memToggle();
   if (r.history) {
     $('history-block').style.display = 'block';
     $('history-text').textContent = r.history.split('\n').reverse().join('\n');
@@ -1064,8 +1197,14 @@ function submitForm(ev) {
     name: $('f-name').value, phone: $('f-phone').value, email: $('f-email').value,
     program: $('f-program').value, source: $('f-source').value, tz: $('f-tz').value,
     status: $('f-status').value, nextDate: $('f-date').value, nextTime: $('f-time').value || '09:00',
-    notes: $('f-notes').value
+    notes: $('f-notes').value,
+    pkg: $('f-pkg').value, pkgMonths: $('f-pkgmonths').value,
+    joined: $('f-joined').value, renewal: $('f-renewal').value
   };
+  if (data.status === 'Joined') {
+    if (!data.joined) data.joined = S.today || dateStr(new Date());
+    if (!data.renewal) data.renewal = addMonths(data.joined, monthsFor(data));
+  }
   if (!data.name.trim()) { toast('Please enter a name.', 'err'); return; }
   if (S.editing) data.id = S.editing;
   var btn = $('f-save'); btn.disabled = true; btn.textContent = 'Saving…';
@@ -1132,6 +1271,8 @@ function openLog(id) {
     '<select class="in sr-only" id="log-status" aria-label="Status">' + STATUSES.map(function (s) {
       return '<option' + (s === r.status ? ' selected' : '') + '>' + s + '</option>';
     }).join('') + '</select></div>' +
+    (r.status === 'Joined' ? '<div class="memmeta">🎉 ' + esc(r.pkg || 'Monthly') + ' member · renews ' +
+      esc(niceDate(r.renewal) || '—') + ' · use 🔁 Renew on the card to roll forward</div>' : '') +
     '<div><p class="mlabel">Next follow-up</p>' +
     '<div class="datechips">' +
     '<button class="dchip" data-action="logchip" data-days="1">+1 day</button>' +
@@ -1165,6 +1306,21 @@ function saveLog(id) {
   }).catch(function (err) { toast(err.message, 'err'); });
 }
 
+function doRenew(id) {
+  Store.renew(id).then(function (j) {
+    return refresh(true).then(function () {
+      var r = j.record || {};
+      toast('Renewed ✓ Next renewal ' + niceDate(r.renewal), 'ok');
+    });
+  }).catch(function (err) { toast(err.message, 'err'); });
+}
+function doLapse(id) {
+  Store.save({ id: id, status: 'Lapsed' }).then(function () {
+    return refresh(true);
+  }).then(function () { toast('Marked lapsed — you can win them back later.', 'ok'); })
+    .catch(function (err) { toast(err.message, 'err'); });
+}
+
 // ---------- delete ----------
 function askDelete(id) {
   var r = findRec(id); if (!r) return;
@@ -1194,6 +1350,7 @@ function renderSettings() {
   $('btn-reconnect').textContent = S.mode === 'live' ? 'Change connection' : 'Connect to Google';
   $('btn-demo').textContent = S.mode === 'demo' ? 'Exit demo mode' : 'Try demo mode';
   $('set-template').value = store.get('zfd_template') || DEFAULT_TEMPLATE;
+  $('set-renewtemplate').value = store.get('zfd_renew_template') || DEFAULT_RENEW_TEMPLATE;
   $('set-deftime').value = store.get('zfd_deftime') || '09:00';
   if (S.mode === 'live') {
     $('digest-info').innerHTML = 'Morning summary email: around <b>' + S.digestHour + ':00 IST</b> ' +
@@ -1251,6 +1408,8 @@ document.addEventListener('click', function (ev) {
   else if (a === 'edit') openEdit(id);
   else if (a === 'close-modal') closeModal();
   else if (a === 'save-log') saveLog(id);
+  else if (a === 'renew') doRenew(id);
+  else if (a === 'lapse') doLapse(id);
   else if (a === 'confirm-delete') doDelete(id);
   else if (a === 'statuschip') {
     var sel = $('log-status');
@@ -1269,6 +1428,10 @@ document.addEventListener('click', function (ev) {
   else if (a === 'save-template') {
     store.set('zfd_template', $('set-template').value || DEFAULT_TEMPLATE);
     toast('Template saved ✓', 'ok');
+  }
+  else if (a === 'save-renewtemplate') {
+    store.set('zfd_renew_template', $('set-renewtemplate').value || DEFAULT_RENEW_TEMPLATE);
+    toast('Renewal template saved ✓', 'ok');
   }
   else if (a === 'save-deftime') {
     store.set('zfd_deftime', $('set-deftime').value || '09:00');
@@ -1295,7 +1458,15 @@ $('f-delete').addEventListener('click', function () { if (S.editing) askDelete(S
 $('f-tz').addEventListener('change', tzHint);
 $('f-status').addEventListener('change', function () {
   if (CLOSED.indexOf(this.value) !== -1) $('f-date').value = '';
+  if (this.value === 'Joined') {
+    if (!$('f-joined').value) $('f-joined').value = S.today || dateStr(new Date());
+    if (!$('f-renewal').value) autoRenewal();
+  }
+  memToggle();
 });
+$('f-pkg').addEventListener('change', function () { memToggle(); autoRenewal(); });
+$('f-joined').addEventListener('change', autoRenewal);
+$('f-pkgmonths').addEventListener('input', autoRenewal);
 $('search').addEventListener('input', function () { S.search = this.value; renderLeads(); });
 window.addEventListener('online', function () { if (S.mode === 'live') refresh(true); });
 document.addEventListener('visibilitychange', function () {
@@ -1307,6 +1478,7 @@ document.addEventListener('visibilitychange', function () {
   fillSelect($('f-program'), PROGRAMS);
   fillSelect($('f-source'), SOURCES);
   fillSelect($('f-status'), STATUSES);
+  fillSelect($('f-pkg'), PKGS);
   fillSelect($('f-tz'), TZS);
   S.url = store.get('zfd_url') || '';
   S.pass = store.get('zfd_pass') || '';
