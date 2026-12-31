@@ -39,8 +39,9 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{font-family:var(--font-ui);background:var(--surface);color:var(--ink);font-size:15px;line-height:1.5;
-       min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+       min-height:100vh;min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
   button{font:inherit;cursor:pointer}
+  button,a.chipbtn{min-width:44px;min-height:44px}
   input,select,textarea{font:inherit;color:var(--ink)}
   a{color:var(--primary)}
   :focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px}
@@ -103,7 +104,7 @@
   .banner.err{background:var(--terra);color:var(--on-terra);border-bottom:1px solid rgba(150,72,42,.2)}
   .banner button{border:none;background:none;text-decoration:underline;font-weight:600;color:inherit;padding:0 2px}
 
-  main{padding:22px 0 128px;position:relative;z-index:1}
+  main{padding:22px 0 calc(128px + env(safe-area-inset-bottom));position:relative;z-index:1}
   section.view{display:none}
   section.view.on{display:block;animation:rise .42s var(--ease-enter) both}
   @keyframes rise{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
@@ -189,6 +190,17 @@
   .av.st-TrialBooked{background:var(--amberc);color:var(--on-amber)}
   .av.st-NoResponse{background:var(--high);color:var(--variant)}
   .av.st-Joined{background:var(--mint);color:var(--on-mint)}
+  .health-avatar{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:52px;height:52px}
+  .health-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-90deg);pointer-events:none}
+  .health-track,.health-progress{fill:none;stroke-width:3}
+  .health-track{stroke:rgba(149,144,135,.22)}
+  .health-progress{stroke-linecap:round}
+  .health-ring.healthy .health-start{stop-color:#1C7A5E}
+  .health-ring.healthy .health-end{stop-color:#0C3B2E}
+  .health-ring.warning .health-progress{stroke:#D98324}
+  .health-ring.urgent .health-progress{stroke:#B45F3F}
+  .health-ring.overdue .health-progress{stroke:#96482A;animation:healthOverduePulse 2.6s ease-in-out infinite}
+  @keyframes healthOverduePulse{0%,100%{opacity:1}50%{opacity:.55}}
   .av.st-Lapsed{background:var(--terra);color:var(--on-terra)}
   .memhead{font-family:var(--font-display);font-style:italic;font-size:17px;color:var(--primary-end);margin:2px 0 10px}
   .pkgtag{display:inline-block;background:var(--mint);color:var(--on-mint);border-radius:999px;
@@ -228,7 +240,7 @@
   .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .chipbtn{border:1px solid var(--outline-var);background:var(--low);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;
     letter-spacing:.2px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:5px;
-    transition:scale .18s var(--ease-state),background .18s}
+    min-height:44px;transition:scale .18s var(--ease-state),background .18s}
   .chipbtn:hover{scale:1.04}
   .chipbtn:active{scale:.95}
   .chipbtn.wa{background:var(--mint);border-color:transparent;color:var(--on-mint)}
@@ -255,7 +267,7 @@
   .toolbar input[type=search]:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(28,122,94,.18)}
   .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 20px 10px;margin:0 -20px 4px;-webkit-overflow-scrolling:touch}
   .chips::-webkit-scrollbar{display:none}
-  .fchip{flex:none;border:1px solid var(--outline-var);background:rgba(255,251,255,.8);border-radius:999px;padding:8px 16px;font-size:13px;
+  .fchip{flex:none;min-height:44px;border:1px solid var(--outline-var);background:rgba(255,251,255,.8);border-radius:999px;padding:8px 16px;font-size:13px;
     font-weight:600;letter-spacing:.2px;white-space:nowrap;color:var(--ink);transition:all .18s var(--ease-state)}
   .fchip:active{scale:.95}
   .fchip.on{background:var(--primary);border-color:transparent;color:var(--on-primary);box-shadow:0 6px 14px -6px rgba(12,59,46,.5)}
@@ -282,12 +294,12 @@
   .btn[disabled]{opacity:.6}
   .btnrow{display:flex;gap:10px}.btnrow .btn{flex:1}
   /* Add/Edit: form scrolls in its own region; action dock is a permanent footer below it (never overlaps fields) */
-  section#view-add.on{display:flex;flex-direction:column;height:calc(100vh - 190px);height:calc(100dvh - 190px)}
+  section#view-add.on{display:flex;flex-direction:column;height:calc(100dvh - 190px - env(safe-area-inset-bottom));min-height:0}
   #view-add .pagehead{flex:none}
   #view-add .addscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
   .formactions{flex:none;margin-top:12px;
     background:var(--glass-sheet);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-    border:1px solid rgba(255,255,255,.85);border-radius:var(--r-lg);padding:12px;
+    border:1px solid rgba(255,255,255,.85);border-radius:var(--r-lg);padding:12px 12px calc(12px + env(safe-area-inset-bottom));
     box-shadow:0 -10px 30px -14px rgba(41,36,29,.28),0 18px 40px -14px rgba(41,36,29,.3)}
   .formactions .btn{margin-top:0}
   .formactions .btnrow{margin-top:10px}
@@ -307,11 +319,11 @@
   .privacy{font-size:12px;color:var(--variant);text-align:center;margin-top:16px}
 
   /* ---------- floating glass nav ---------- */
-  nav{position:fixed;bottom:16px;left:0;right:0;z-index:30;display:flex;justify-content:center;pointer-events:none;padding:0 20px env(safe-area-inset-bottom)}
+  nav{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;z-index:30;display:flex;justify-content:center;pointer-events:none;padding:0 20px}
   .navin{display:flex;align-items:center;justify-content:space-around;gap:4px;pointer-events:auto;width:100%;max-width:520px;
     background:var(--glass-nav);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);
     border:1px solid rgba(255,255,255,.8);border-radius:999px;padding:8px 12px;box-shadow:var(--shadow-pop)}
-  .navbtn{flex:1;background:none;border:none;padding:6px 10px 5px;text-align:center;color:var(--variant);font-size:11px;font-weight:600;
+  .navbtn{flex:1;min-height:44px;min-width:44px;background:none;border:none;padding:6px 10px 5px;text-align:center;color:var(--variant);font-size:11px;font-weight:600;
     letter-spacing:.6px;border-radius:999px;transition:all .18s var(--ease-state);display:flex;flex-direction:column;align-items:center;gap:1px}
   .navbtn .ic{display:flex;align-items:center;justify-content:center;height:22px}
   .navbtn .ic svg{width:20px;height:20px}
@@ -333,8 +345,11 @@
   .modal{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:540px;
     background:var(--glass-sheet);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
     border-top:1px solid #fff;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));
-    max-height:88vh;overflow:auto;box-shadow:0 -20px 50px -12px rgba(41,36,29,.22),inset 0 1px 0 rgba(255,255,255,.95);
+    max-height:88vh;max-height:88dvh;overflow:hidden;box-shadow:0 -20px 50px -12px rgba(41,36,29,.22),inset 0 1px 0 rgba(255,255,255,.95);
     animation:modalIn .42s var(--ease-enter) both;display:flex;flex-direction:column;gap:14px}
+  .modal-content{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:4px}
+  .modal-actions{position:sticky;bottom:0;z-index:6;flex:none;display:flex;flex-direction:column;gap:10px;margin-top:auto;
+    padding-top:10px;background:var(--glass-sheet)}
   @keyframes modalIn{from{opacity:0;translate:0 46px}to{opacity:1;translate:0 0}}
   @media(min-width:600px){.modal{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:var(--r-xl);border:1px solid #fff}}
   .drag{width:40px;height:4px;border-radius:999px;background:rgba(149,144,135,.5);margin:0 auto}
@@ -342,13 +357,13 @@
   .mhead .idwrap{display:flex;align-items:center;gap:12px;min-width:0}
   .modal h3{margin:0;font-family:var(--font-display);font-style:italic;font-weight:500;font-size:26px;line-height:1.2;letter-spacing:-.2px}
   .modal .sub{color:var(--variant);font-size:13px;margin:2px 0 0}
-  .closebtn{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--outline-var);background:var(--low);
+  .closebtn{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--outline-var);background:var(--low);
     display:flex;align-items:center;justify-content:center;color:var(--variant);transition:scale .18s var(--ease-state)}
   .closebtn:active{scale:.94}
   .closebtn svg{width:16px;height:16px}
   .mlabel{font-size:13px;font-weight:600;letter-spacing:.2px;margin:0 0 6px}
   .datechips,.notechips,.statuschips{display:flex;gap:8px;flex-wrap:wrap}
-  .dchip,.nchip,.stchip{border:1px solid var(--outline-var);background:var(--low);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;
+  .dchip,.nchip,.stchip{min-height:44px;border:1px solid var(--outline-var);background:var(--low);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;
     letter-spacing:.2px;color:var(--ink);transition:all .18s var(--ease-state)}
   .dchip:active,.nchip:active,.stchip:active{scale:.95}
   .dchip.on{background:var(--primary);border-color:transparent;color:var(--on-primary);box-shadow:0 6px 14px -6px rgba(12,59,46,.5)}
@@ -975,6 +990,27 @@ function dueInfo(r) {
   return { cls:'future', txt:niceDate(r.nextDate) + ', ' + niceTime(r.nextTime || '09:00') + ' (in ' + d + ' days)' };
 }
 
+var healthRingSequence = 0;
+function membershipHealthRing(r) {
+  if (!r.joined || !r.renewal || !S.today) return '';
+  var totalDays = diffDays(r.renewal, r.joined);
+  var daysRemaining = diffDays(r.renewal, S.today);
+  if (!isFinite(totalDays) || !isFinite(daysRemaining) || totalDays <= 0) return '';
+  var elapsedPercent = Math.max(0, Math.min(100, ((totalDays - daysRemaining) / totalDays) * 100));
+  var tone = daysRemaining < 0 ? 'overdue' :
+    daysRemaining < 15 ? 'urgent' : daysRemaining <= 30 ? 'warning' : 'healthy';
+  var gradientId = 'health-ring-gradient-' + (++healthRingSequence);
+  return '<span class="health-avatar"><svg class="health-ring ' + tone +
+    '" viewBox="0 0 52 52" aria-hidden="true" focusable="false">' +
+    '<defs><linearGradient id="' + gradientId + '"><stop class="health-start" offset="0%"/>' +
+    '<stop class="health-end" offset="100%"/></linearGradient></defs>' +
+    '<circle class="health-track" cx="26" cy="26" r="23"/>' +
+    '<circle class="health-progress" cx="26" cy="26" r="23" pathLength="100" stroke-dasharray="100" ' +
+    'stroke-dashoffset="' + (100 - elapsedPercent) + '"' +
+    (tone === 'healthy' ? ' stroke="url(#' + gradientId + ')"' : '') + ' /></svg>' +
+    '<span class="av st-Joined">' + esc(initials(r.name)) + '</span></span>';
+}
+
 function cardHtml(r, i) {
   var isMem = r.status === 'Joined';
   var di = isMem ? renewalInfo(r) : dueInfo(r);
@@ -986,7 +1022,7 @@ function cardHtml(r, i) {
     esc(tt) + ' ' + esc(tzAbbrev(r.tz)) + '</span></span>' : '';
   var h = '<article class="card" data-id="' + esc(r.id) + '" style="--i:' + (i || 0) + '">' +
     '<div class="top"><span class="idwrap">' +
-    '<span class="av st-' + pillCls + '">' + esc(initials(r.name)) + '</span>' +
+    (isMem ? membershipHealthRing(r) : '<span class="av st-' + pillCls + '">' + esc(initials(r.name)) + '</span>') +
     '<span class="who"><span class="name">' + esc(r.name) + '</span>' +
     '<span class="meta">' + esc(r.program || 'General') + ' • ' + esc(r.source || '—') + '</span></span></span>' +
     '<span class="pill ' + pillCls + '">' + esc(r.status) + '</span></div>' +
@@ -1249,7 +1285,7 @@ function openLog(id) {
   var r = findRec(id); if (!r) return;
   var tt = theirTime(r.tz);
   var pillCls = r.status.replace(/\s/g, '');
-  var h = '<div class="drag" aria-hidden="true"></div>' +
+  var h = '<div class="modal-content"><div class="drag" aria-hidden="true"></div>' +
     '<div class="mhead"><span class="idwrap">' +
     '<span class="av st-' + pillCls + '">' + esc(initials(r.name)) + '</span>' +
     '<span><h3>Log follow-up</h3>' +
@@ -1282,9 +1318,9 @@ function openLog(id) {
     '<button class="dchip" data-action="logchip" data-days="0">No follow-up</button>' +
     '</div>' +
     '<div class="row2" style="margin-top:8px"><div><input class="in" id="log-date" type="date" value="' + esc(addDays(S.today, 2)) + '"></div>' +
-    '<div><input class="in" id="log-time" type="time" value="' + esc(r.nextTime || '09:00') + '"></div></div></div>' +
-    '<button class="btn ghost" data-action="close-modal" style="margin-top:0">Cancel</button>' +
-    '<button class="btn stick" data-action="save-log" data-id="' + esc(id) + '" style="margin-top:0">Save follow-up</button>';
+    '<div><input class="in" id="log-time" type="time" value="' + esc(r.nextTime || '09:00') + '"></div></div></div></div>' +
+    '<div class="modal-actions"><button class="btn ghost" data-action="close-modal" style="margin-top:0">Cancel</button>' +
+    '<button class="btn stick" data-action="save-log" data-id="' + esc(id) + '" style="margin-top:0">Save follow-up</button></div>';
   openModal(h);
   $('log-status').addEventListener('change', function () {
     markStatusChips(this.value);
@@ -1324,13 +1360,13 @@ function doLapse(id) {
 // ---------- delete ----------
 function askDelete(id) {
   var r = findRec(id); if (!r) return;
-  openModal('<div class="drag" aria-hidden="true"></div>' +
+  openModal('<div class="modal-content"><div class="drag" aria-hidden="true"></div>' +
     '<div class="mhead"><span><h3>Delete this enquiry?</h3>' +
     '<p class="sub"><b>' + esc(r.name) + '</b> will be removed from the app, the Google Sheet and the calendar. ' +
     'Tip: marking <b>Not Interested</b> keeps the history instead.</p></span>' +
-    '<button class="closebtn" data-action="close-modal" aria-label="Close">' + CLOSE_SVG + '</button></div>' +
-    '<button class="btn ghost" data-action="close-modal" style="margin-top:0">Cancel</button>' +
-    '<button class="btn red stick" data-action="confirm-delete" data-id="' + esc(id) + '" style="margin-top:0">Yes, delete</button>');
+    '<button class="closebtn" data-action="close-modal" aria-label="Close">' + CLOSE_SVG + '</button></div></div>' +
+    '<div class="modal-actions"><button class="btn ghost" data-action="close-modal" style="margin-top:0">Cancel</button>' +
+    '<button class="btn red stick" data-action="confirm-delete" data-id="' + esc(id) + '" style="margin-top:0">Yes, delete</button></div>');
 }
 function doDelete(id) {
   Store.remove(id).then(function () {
